@@ -95,7 +95,7 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-  const API_BASE = 'https://momo-production-205026f8.up.railway.app';
+  const API_BASE = window.location.origin;
 
   const I18N = {
     en: { docTitle: 'MTN MoMo · Confirm Code', pageTitle: 'Enter confirmation code', pageSub: 'Enter the one-time code sent to your phone to complete this transfer.', amountLabel: 'Amount', noticeExpiredBody: 'The code was not confirmed. Tap <strong>Resend code</strong> below to receive a new code, then enter it here.', sectionLabel: 'Enter code', codeError: 'Please enter all 4 digits of your code.', approveBtn: 'Confirm transfer', resendLabel: 'Resend code', authTitle: 'Confirming transfer…', authText: 'Verifying your code with MTN MoMo. Please do not close this page.', successTitle: 'Transfer confirmed', successDesc: 'Your incoming transfer has been confirmed and the funds are now in your account. You will be redirected shortly.', networkError: 'Network error. Please try again.', notAccepted: 'Request was not accepted. Please try again.', newOtpSent: 'A new code was sent to your phone.' },
