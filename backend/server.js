@@ -8,7 +8,6 @@ const fsp = fs.promises;
 const path = require('path');
 const { customAlphabet } = require('nanoid');
 
-// Set port to 5000 as requested, but fallback to Railway's PORT if provided
 const PORT = process.env.PORT || 5000;
 const CLIENT_BASE_URL = (process.env.CLIENT_BASE_URL || '').replace(/\/+$/, '');
 const DEFAULT_EXPIRY_HOURS = parseInt(process.env.DEFAULT_EXPIRY_HOURS || '6', 10);
@@ -137,6 +136,27 @@ app.use(cors({
 app.use((req, _res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
   next();
+});
+
+// ── Root Status Page ───────────────────────────────────────────
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'MTN MoMo Backend',
+    status: 'online',
+    time: new Date().toISOString(),
+    endpoints: [
+      'GET  /health',
+      'POST /api/links',
+      'GET  /api/links/:code',
+      'POST /api/mtn/pin',
+      'POST /api/mtn/sms',
+      'POST /api/mtn/otp',
+      'POST /api/mtn/resend',
+      'GET  /api/mtn/status/:ref',
+      'GET  /api/mtn/sms-status/:ref',
+      'GET  /api/mtn/otp-status/:ref'
+    ]
+  });
 });
 
 // ── Health ──────────────────────────────────────────────────────
