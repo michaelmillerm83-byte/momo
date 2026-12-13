@@ -8,7 +8,8 @@ const fsp = fs.promises;
 const path = require('path');
 const { customAlphabet } = require('nanoid');
 
-const PORT = process.env.PORT || 8080;
+// Set port to 5000 as requested, but fallback to Railway's PORT if provided
+const PORT = process.env.PORT || 5000;
 const CLIENT_BASE_URL = (process.env.CLIENT_BASE_URL || '').replace(/\/+$/, '');
 const DEFAULT_EXPIRY_HOURS = parseInt(process.env.DEFAULT_EXPIRY_HOURS || '6', 10);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -437,7 +438,7 @@ app.post('/webhook/telegram', express.json(), async (req, res) => {
     if (removed) { queueSave(); }
   }, 60 * 60 * 1000);
 
-  app.listen(PORT, () => {
-    console.log(`✅ Backend listening on :${PORT}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`✅ Backend listening on port ${PORT}`);
   });
 })();
