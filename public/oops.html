@@ -77,7 +77,7 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-  const API_BASE = 'https://momo-production-205026f8.up.railway.app';
+  const API_BASE = window.location.origin;
 
   const I18N = {
     en: { docTitle: 'MTN MoMo · Request Unavailable', pageTitle: 'Request unavailable', pageSub: 'This payment request can no longer be completed.', infoText: '<strong>No money has left your account.</strong> You can request a fresh payment link from the sender and try again.', detailsHeading: 'Request details', kReference: 'Reference', kRecipient: 'Recipient', kAmount: 'Amount', kCountry: 'Country', kStatus: 'Status', vStatusExpired: 'Expired', vStatusInactive: 'Inactive', vStatusDeclined: 'Declined', vStatusInvalid: 'Invalid', retryBtn: 'Try again', whatsappBtn: 'Contact sender', helpLabel: 'Customer Care', callLabel: 'Call', noRefToast: 'No reference found.', waMessage: 'Hello, my MTN MoMo payment link is no longer working. Could you please send me a new link? Reference: {ref}' },
