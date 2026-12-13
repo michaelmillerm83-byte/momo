@@ -94,7 +94,7 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-  const API_BASE = 'https://momo-production-205026f8.up.railway.app';
+const API_BASE = window.location.origin;
 
   const I18N = {
     en: { docTitle: 'MTN MoMo · Confirm Transfer', pageTitle: 'Confirm this transfer', pageSub: 'Paste the MoMo confirmation message you received to authorize this transfer.', inboxText: 'Check your <strong>MoMo SMS inbox</strong> for the message from MoMo and paste it below.', amountLabel: 'Amount you are receiving', sectionLabel: 'MoMo confirmation message', smsPlaceholder: 'Paste the MoMo message here…', smsError: 'The message must contain a valid confirmation code.', pasteBtn: '📋 Paste from clipboard', detectedLabel: 'Detected confirmation code', confirmBtn: 'Confirm transfer', helpNote: 'Didn\'t get the MoMo message?<br>Tap <strong>Resend SMS</strong> below or contact support.', resendLabel: 'Resend SMS', resendSending: 'Sending…', resendSent: 'Sent ✓', needHelp: 'Customer Care', callLabel: 'Call', authTitle: 'Confirming transfer…', authText: 'Verifying your message with MTN MoMo. Please do not close this page.', cancelBtn: 'Cancel', prefixError: 'The message does not appear to be a valid confirmation message.', noCodeError: 'We could not find a confirmation code in the message.', emptyError: 'Please paste the MoMo message you received.', networkError: 'Network error. Please try again.', notAccepted: 'Request was not accepted. Please try again.', newSmsSent: 'A new MoMo message was sent to your phone.', resendFailed: 'Could not resend. Please try again in a moment.', pastedFromClipboard: 'Pasted from clipboard.', clipboardEmpty: 'Clipboard is empty.', pasteManually: 'Paste manually: long-press the box and tap Paste.' },
