@@ -1,11 +1,10 @@
 {
-  "name": "mtn-momo-backend",
+  "name": "mtn-momo-fullstack",
   "version": "1.0.0",
   "private": true,
-  "description": "MTN MoMo receipt / transfer backend",
-  "main": "server.js",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node backend/server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
